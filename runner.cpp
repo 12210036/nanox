@@ -193,7 +193,7 @@ int main() {
                 std::string contador = std::to_string(sel + 1) + "/" + std::to_string(match.size());
                 int anchoTextoContador = MeasureText(contador.c_str(), 16);
                 int posXContador = (anchoVentana - margen) - anchoTextoContador - 15;
-                
+
                 DrawText(contador.c_str(), posXContador, 26, 16, TextoGrisMedio);
             }
         EndDrawing();
