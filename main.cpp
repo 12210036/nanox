@@ -2,7 +2,6 @@
 #include <X11/Xutil.h>
 #include <X11/cursorfont.h>
 #include <X11/keysym.h>
-#include <iostream>
 #include <string>
 #include <vector>
 #include <algorithm>
@@ -280,24 +279,24 @@ int main() {
                    	if (class_name == "launcher" || class_name == "Launcher") {
                    	    int monitor_ancho = DisplayWidth(dpy, DefaultScreen(dpy));
                    	    int monitor_alto = DisplayHeight(dpy, DefaultScreen(dpy));
-                   	
+
                    	    // Obtener las dimensiones reales que pidió Raylib
                    	    XWindowAttributes wa;
                    	    XGetWindowAttributes(dpy, w, &wa);
                    	    int launcher_ancho = wa.width;
                    	    int launcher_alto = wa.height;
-                   	
+
                    	    int lx = (monitor_ancho - launcher_ancho) / 2;
                    	    int ly = (monitor_alto - launcher_alto) / 2;
-                   	
+
                    	    // Centrar respetando el tamaño nativo de Raylib
                    	    XMoveResizeWindow(dpy, w, lx, ly, launcher_ancho, launcher_alto);
-                   	
+
                    	    XMapWindow(dpy, w);
                    	    XRaiseWindow(dpy, w);
                    	    XSetInputFocus(dpy, w, RevertToPointerRoot, CurrentTime);
                    	    XFlush(dpy);
-                   	
+
                    	    break; // Evita que entre al tiling layout
                    	}
                 }
