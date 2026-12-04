@@ -9,8 +9,13 @@
 #include <signal.h>
 #include <sys/wait.h>
 
-// Manejador de errores para evitar que X11 crashee el WM si una ventana muere
+// Manejador de errores robusto para evitar que X11 crashee el WM si una ventana muere
 int manejador_errores_x11(Display* dpy, XErrorEvent* ev) {
+    // BadWindow (3) y BadDrawable (9) son muy comunes al cerrar ventanas rápidamente
+    if (ev->error_code == BadWindow || ev->error_code == BadDrawable) {
+        return 0;
+    }
+    // Ignorar otros errores menores de X11 para mantener el WM estable
     return 0;
 }
 
@@ -369,10 +374,10 @@ int main() {
 
                 if (cambio) {
                     organizar_mosaico(dpy);
-                    // Reenfocar la última ventana activa restante o root si no queda ninguna
-                    if (!escritorios[ws_actual].empty()) {
-                        Window ultima_win = escritorios[ws_actual].back().id;
-                        XRaiseWindow(dpy, ultima_win);
+                    // Reenfocar de forma segura
+                    auto& lista_actual = escritorios[ws_actual];
+                    if (!lista_actual.empty()) {
+                        Window ultima_win = lista_actual.back().id;
                         XSetInputFocus(dpy, ultima_win, RevertToPointerRoot, CurrentTime);
                     } else {
                         XSetInputFocus(dpy, root, RevertToPointerRoot, CurrentTime);
