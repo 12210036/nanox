@@ -9,6 +9,11 @@
 #include <signal.h>
 #include <sys/wait.h>
 
+// Manejador de errores para evitar que X11 crashee el WM si una ventana muere
+int manejador_errores_x11(Display* dpy, XErrorEvent* ev) {
+    return 0;
+}
+
 // Función para cerrar una ventana amablemente usando WM_DELETE_WINDOW
 void cerrar_ventana_amablemente(Display* dpy, Window w) {
     Atom* protocols;
@@ -225,7 +230,7 @@ int main() {
     Display* dpy = XOpenDisplay(nullptr);
     if (!dpy) return 1;
 
-    //XSetErrorHandler(manejador_errores_x11(dpy,));
+    XSetErrorHandler(manejador_errores_x11);
 
     Window root = DefaultRootWindow(dpy);
 
