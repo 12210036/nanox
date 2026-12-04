@@ -9,10 +9,35 @@
 #include <signal.h>
 #include <sys/wait.h>
 
-// -----------------------mantente enfocado-------------
+// Función para cerrar una ventana amablemente usando WM_DELETE_WINDOW
+void cerrar_ventana_amablemente(Display* dpy, Window w) {
+    Atom* protocols;
+    int num_protocols;
+    bool supports_delete = false;
 
-int manejador_errores_x11(Display* dpy, XErrorEvent* ev) {
-    return 0;
+    if (XGetWMProtocols(dpy, w, &protocols, &num_protocols)) {
+        Atom wm_delete_window = XInternAtom(dpy, "WM_DELETE_WINDOW", False);
+        for (int i = 0; i < num_protocols; ++i) {
+            if (protocols[i] == wm_delete_window) {
+                supports_delete = true;
+                break;
+            }
+        }
+        XFree(protocols);
+    }
+
+    if (supports_delete) {
+        XEvent ev;
+        ev.type = ClientMessage;
+        ev.xclient.window = w;
+        ev.xclient.message_type = XInternAtom(dpy, "WM_PROTOCOLS", True);
+        ev.xclient.format = 32;
+        ev.xclient.data.l[0] = XInternAtom(dpy, "WM_DELETE_WINDOW", False);
+        ev.xclient.data.l[1] = CurrentTime;
+        XSendEvent(dpy, w, False, NoEventMask, &ev);
+    } else {
+        XKillClient(dpy, w);
+    }
 }
 
 
@@ -182,8 +207,9 @@ void alternar_flotante(Display* dpy, Window w) {
             if (v.es_flotante) {
                 int monitor_ancho = DisplayWidth(dpy, DefaultScreen(dpy));
                 int monitor_alto = DisplayHeight(dpy, DefaultScreen(dpy));
-                v.fancho = 800;
-                v.falto = 500;
+                // Tamaño adaptable: 75% del ancho y 75% del alto de la pantalla
+                v.fancho = (monitor_ancho * 75) / 100;
+                v.falto = (monitor_alto * 75) / 100;
                 v.fx = (monitor_ancho - v.fancho) / 2;
                 v.fy = (monitor_alto - v.falto) / 2;
             }
@@ -199,11 +225,12 @@ int main() {
     Display* dpy = XOpenDisplay(nullptr);
     if (!dpy) return 1;
 
-    XSetErrorHandler(manejador_errores_x11);
+    //XSetErrorHandler(manejador_errores_x11(dpy,));
 
     Window root = DefaultRootWindow(dpy);
 
     unsigned long color_escritorio = obtener_color_hex(dpy, "#000000");
+    unsigned long color_lemonbar_fondo = obtener_color_hex(dpy, "#20222c"); // Color cacheado una sola vez
     XSetWindowBackground(dpy, root, color_escritorio);
     XClearWindow(dpy, root);
     XFlush(dpy);
@@ -269,8 +296,7 @@ int main() {
                     if (ch.res_class) XFree(ch.res_class);
 
                     if (class_name == "lemonbar") {
-                        unsigned long fondo_color = obtener_color_hex(dpy, "#20222c");
-                        XSetWindowBackground(dpy, w, fondo_color);
+                        XSetWindowBackground(dpy, w, color_lemonbar_fondo);
                         XClearWindow(dpy, w);
                         XMapWindow(dpy, w);
                         XFlush(dpy);
@@ -336,7 +362,18 @@ int main() {
                     }
                 }
 
-                if (cambio) organizar_mosaico(dpy);
+                if (cambio) {
+                    organizar_mosaico(dpy);
+                    // Reenfocar la última ventana activa restante o root si no queda ninguna
+                    if (!escritorios[ws_actual].empty()) {
+                        Window ultima_win = escritorios[ws_actual].back().id;
+                        XRaiseWindow(dpy, ultima_win);
+                        XSetInputFocus(dpy, ultima_win, RevertToPointerRoot, CurrentTime);
+                    } else {
+                        XSetInputFocus(dpy, root, RevertToPointerRoot, CurrentTime);
+                    }
+                    XFlush(dpy);
+                }
                 break;
             }
             case EnterNotify: {
@@ -459,8 +496,7 @@ int main() {
                     XGetInputFocus(dpy, &focused_win, &revert_to);
 
                     if (focused_win != None && focused_win != root && focused_win != PointerRoot) {
-                        XKillClient(dpy, focused_win);
-                        XFlush(dpy);
+                        cerrar_ventana_amablemente(dpy, focused_win);
                     }
                 }
                 break;
