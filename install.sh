@@ -11,29 +11,22 @@ ROJO="\033[1;31m"
 AMARILLO="\033[1;33m"
 RESET="\033[0m"
 
-echo -e "${AZUL}[*] Detectando gestor de paquetes del sistema...${RESET}"
+echo -e "${AZUL}[*] Actualizando sistema e instalando dependencias base (git, compilador, X11)...${RESET}"
 
-# Detectar distribución y instalar dependencias automáticamente
 if command -v xbps-install &> /dev/null; then
-    echo -e "${AMARILLO}[+] Sistema basado en Void Linux detectado.${RESET}"
     sudo xbps-install -Syu
-    sudo xbps-install -y libX11-devel raylib-devel git base-devel
+    sudo xbps-install -y libX11-devel git base-devel
 elif command -v pacman &> /dev/null; then
-    echo -e "${AMARILLO}[+] Sistema basado en Arch Linux detectado.${RESET}"
     sudo pacman -Syu --noconfirm
-    sudo pacman -S --needed --noconfirm libx11 raylib base-devel git
+    sudo pacman -S --needed --noconfirm libx11 base-devel git
 elif command -v apt &> /dev/null; then
-    echo -e "${AMARILLO}[+] Sistema basado en Debian/Ubuntu detectado.${RESET}"
     sudo apt update
-    sudo apt install -y libx11-dev libraylib-dev build-essential git
-else
-    echo -e "${ROJO}[!] No se pudo detectar un gestor de paquetes compatible automáticamente (Void, Arch, Debian/Ubuntu).${RESET}"
-    echo -e "${ROJO}[!] Asegúrate de instalar manualmente: libX11-devel, raylib-devel (o equivalentes) y un compilador de C++.${RESET}"
+    sudo apt install -y libx11-dev build-essential git
 fi
 
 # Instalar lemonbar-xft si no está instalado
 if ! command -v lemonbar &> /dev/null; then
-    echo -e "${AZUL}[*] lemonbar no encontrado. Instalando lemonbar-xft...${RESET}"
+    echo -e "${AZUL}[*] Instalando lemonbar-xft desde repositorio...${RESET}"
     TMP_DIR=$(mktemp -d)
     git clone https://github.com/KryptosLogic/lemonbar-xft.git "$TMP_DIR/lemonbar-xft"
     cd "$TMP_DIR/lemonbar-xft"
@@ -45,14 +38,39 @@ else
     echo -e "${VERDE}[+] lemonbar ya está instalado.${RESET}"
 fi
 
+# ==============================================================================
+# INSTALACIÓN TRYHARD DE RAYLIB DESDE CÓDIGO FUENTE (método de clonar y compilar)
+# ==============================================================================
+if pkg-config --exists raylib || [ -f /usr/local/lib/libraylib.a ] || [ -f /usr/lib/libraylib.so ]; then
+    echo -e "${VERDE}[+] Raylib ya se encuentra instalado en el sistema.${RESET}"
+else
+    echo -e "${AZUL}[*] Instalando dependencias de Raylib y clonando repositorio oficial...${RESET}"
+    if command -v xbps-install &> /dev/null; then
+        sudo xbps-install -y mesa-libGL-devel alsa-lib-devel libudev-devel libxrandr-devel libxi-devel libxcursor-devel libxinerama-devel
+    elif command -v pacman &> /dev/null; then
+        sudo pacman -S --needed --noconfirm mesa libglvnd alsa-lib libxi libxcursor libxrandr libxinerama
+    elif command -v apt &> /dev/null; then
+        sudo apt install -y libgl1-mesa-dev libasound2-dev libxcursor-dev libxrandr-dev libxi-dev libxinerama-dev libspatialaudio-dev
+    fi
+
+    RAYLIB_TMP=$(mktemp -d)
+    git clone https://github.com/raysan5/raylib.git "$RAYLIB_TMP/raylib"
+    cd "$RAYLIB_TMP/raylib/src"
+    echo -e "${AZUL}[*] Compilando Raylib estáticamente...${RESET}"
+    make PLATFORM=PLATFORM_DESKTOP RAYLIB_LIBTYPE=STATIC -j$(nproc)
+    echo -e "${AZUL}[*] Instalando Raylib en el sistema (/usr/local)...${RESET}"
+    sudo make install
+    cd - > /dev/null
+    rm -rf "$RAYLIB_TMP"
+    echo -e "${VERDE}[+] Raylib instalado con éxito.${RESET}"
+fi
+
 echo -e "${AZUL}[*] Iniciando compilación de nanoX...${RESET}"
 
 SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BIN_DIR="$HOME/.local/bin"
 
-# Crear directorio local de binarios directamente usando comando normal dentro del home permitido
 mkdir -p "$BIN_DIR"
-
 cd "$SRC_DIR"
 
 echo -e "${AZUL}[*] Compilando minix (Window Manager)...${RESET}"
