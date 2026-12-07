@@ -277,7 +277,7 @@ int main() {
     KeyCode p_code = XKeysymToKeycode(dpy, XK_p);
     registrar_tecla(dpy, p_code, Mod1Mask, root);
 
-    KeySym teclas_ws[] = {XK_1, XK_2, XK_3, XK_4};
+    KeySym teclas_ws[] = {XK_1, XK_2, XK_3, XK_4, XK_5, XK_6, XK_7, XK_8, XK_9};
     for (int i = 0; i < 4; ++i) {
         KeyCode code = XKeysymToKeycode(dpy, teclas_ws[i]);
         registrar_tecla(dpy, code, Mod1Mask, root);
@@ -495,7 +495,7 @@ int main() {
                 }
                 else if (ev.xkey.keycode == r_code && (ev.xkey.state & Mod1Mask)) {
                     // Usa la ruta absoluta donde está compilado tu lanzador
-                    ejecutar_comando("/home/dogma25/proyecto_WM/rofi-cpp");
+                    ejecutar_comando("/home/dogma25/nanox/runner");
                 }
                 else if (ev.xkey.keycode == p_code && (ev.xkey.state & Mod1Mask)) {
                                     // Usa la ruta absoluta donde está compilado tu lanzador
