@@ -56,6 +56,11 @@ enum Workspaces {
     WS_2,
     WS_3,
     WS_4,
+    WS_5,
+    WS_6,
+    WS_7,
+    WS_8,
+    WS_9,
     CANTIDAD_WS
 };
 
