@@ -14,8 +14,8 @@ RESET="\033[0m"
 echo -e "${AZUL}[*] Actualizando sistema e instalando dependencias base (git, compilador, X11, herramientas de compilación)...${RESET}"
 
 if command -v xbps-install &> /dev/null; then
-    sudo xbps-install -Syu
-    sudo xbps-install -y libX11-devel git base-devel libxft-devel freetype-devel
+    sudo xbps-install -Syu || true
+    sudo xbps-install -y libX11-devel git base-devel libXft-devel freetype-devel
 elif command -v pacman &> /dev/null; then
     sudo pacman -Syu --noconfirm
     sudo pacman -S --needed --noconfirm libx11 base-devel git libxft freetype2
