@@ -10,7 +10,7 @@ echo -e "${AZUL}[*] Instalando dependencias base y lemonbar...${RESET}"
 
 if command -v xbps-install &> /dev/null; then
     sudo xbps-install -Syu || true
-    sudo xbps-install -y libX11-devel git base-devel lemonbar
+    sudo xbps-install -y libX11-devel git base-devel lemonbar-xft
 elif command -v pacman &> /dev/null; then
     sudo pacman -Syu --noconfirm || true
     sudo pacman -S --needed --noconfirm libx11 base-devel git lemonbar
