@@ -3,7 +3,7 @@
 # ==============================================================================
 
 CXX = g++
-CXXFLAGS = -std=c++17 -O3 -Wall -Wextra
+
 LDFLAGS = -lX11
 
 # Directorio de destino para instalación local
@@ -16,7 +16,7 @@ SRC = main.cpp
 all: $(TARGET)
 
 $(TARGET): $(SRC)
-	$(CXX) $(CXXFLAGS) $(SRC) -o $(TARGET) $(LDFLAGS)
+	$(CXX) $(SRC) -o $(TARGET) $(LDFLAGS)
 
 install: $(TARGET)
 	mkdir -p $(BINDIR)

@@ -1,74 +1,77 @@
 # nanox
+
 ![](imagen.png)
 ![](imagen2.png)
-Un Window Manager minimalista mixto (tiling y floating) para X11 escrito en C++ con un lanzador de aplicaciones desarrollada en c++ y raylib. 
 
-## Requisitos
+Un Window Manager minimalista mixto (tiling y floating) para X11 escrito en C++, acompañado de una barra de estado personalizada.
 
-- compilador de C++ (`g++`)
-- X11 librerias de desarrollo (`libx11` en Arch, `libX11-devel` en Void)
-- barra lemonbar
+## 1. Instalación de dependencias
 
-## Compilación
+El entorno fue desarrollado en Void Linux utilizando su gestor de paquetes (`xbps`). Si utilizas otra distribucion, adapta los comandos a tu respectivo gestor.
 
-### archivo main (el administrador de ventanas)
+### Instalar X11 de desarrollo
 ```bash
-g++ main.cpp -o minix -lX11
+sudo xbps-install -S libX11-devel
 ```
 
-### archivo runner (lanzador de aplicaciones)
+### Instalar lemonbar-xft
+```bash
+git clone https://github.com/KryptosLogic/lemonbar-xft.git
+cd lemonbar-xft
+make
+sudo make install
+cd ..
+```
+
+## 2. Compilación
+
+Puedes compilar el proyecto utilizando el comando de compilación manual o mediante el Makefile provisto.
+
+### Compilación manual (Window Manager)
+```bash
+g++ main.cpp -o minix -lX11 -O3
+```
+
+### Compilación usando Make
+```bash
+make
+```
+
+## 3. Instalación rápida con el script
+
+Si prefieres automatizar el proceso de compilación y despliegue de los binarios hacia la carpeta local del usuario (`~/.local/bin`), puedes ejecutar el script de instalación:
 
 ```bash
-g++ runner.cpp -o runner -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
+chmod +x install.sh
+./install.sh
 ```
 
-## tutorial
+## 4. Configuración y tutorial
 
-cuando tengas el archivo binario (minix o el nombre que sea) tu lo tienes que poner en el archivo `~/.xinitrc` donde se tiene que ver algo haci
+Para iniciar el Window Manager al encender tu sesion grafica, debes configurarlo en tu archivo `~/.xinitrc`. El archivo debe verse similar a esto:
 
-```
+```bash
 #!/bin/sh
 
-#flags
-
+# Flags recomendados para evitar lentitud
 export GTK_USE_PORTAL=0
 export QT_NO_PORTAL=1
 export MOZ_X11_EGL=1
 export XDG_DEACTIVE_PORTALS=1
 
+# Iniciar la barra lemonbar
+(sleep 1 && ~/.local/bin/nanox-bar.sh | lemonbar -p -n lemonbar -g 1366x15+0+0 -f "Monospace:size=9" | xargs -I {} sh -c "{} &") &
 
-(sleep 1 && ~/carpeta-repo/barra.sh | lemonbar -p -n lemonbar -g 1366x15+0+0 -f "Monospace:size=9" | xargs -I {} sh -c "{} &") &
-# Arrancar el WM
-
-//si lo usas xd
+# Iniciar pulseaudio o servicios de sonido si se utilizan
 pulseaudio -D &
 
-exec dbus-run-session /home/tu_usuario/carpeta_repo/el_binario
+# Arrancar el Window Manager
+exec dbus-run-session ~/.local/bin/nanox-wm
 ```
 
-te recomiendo que si pongas las flags porque esto ayuda a que no vaya lento
+## 5. Atajos de teclado
 
-## instalacion de dependencia
-en este caso fue desarrollado en void, entonces usaremos `xbps-install` para las instalaciones, cualquier otra cosa deben usar el administrador de paquetes de tu respectiva distribucion
-
-### (obligatorio)instalar lemonbar-xft: 
-```
-git clone https://github.com/KryptosLogic/lemonbar-xft.git
-cd lemonbar-xft
-make
-sudo make install
-```
-### (obligatorio)instalar devel-X11:
-```
-sudo xbps-install -S libX11-devel
-```
-### (obligatorio/ si usaras el lanzador)instalar raylib:
-```
-sudo xbps-install -S raylib-devel
-```
-## atajos
-
-La tecla modificadora principal es **`Alt`** (`Mod1Mask`).
+La tecla modificadora principal es Alt (Mod1Mask).
 
 | Atajo | Acción |
 | :--- | :--- |
@@ -82,33 +85,19 @@ La tecla modificadora principal es **`Alt`** (`Mod1Mask`).
 | `Alt + Flecha Abajo` | Bajar volumen (-5%) |
 | `Alt + m` | Mutear / desmutear el audio |
 
-## Detalles
+## 6. Detalles adicionales
 
-### lanzardor de aplicaciones
-si prefieres usar otro lanzador como rofi o dmenu, te recomiendo que vallas a esta parte del codigo y la cambies por la que prefieras
+### Atajos de sonido
+Si utilizas otros controladores de audio como Pipewire con pactl, los comandos de volumen se gestionan mediante las siguientes líneas en el codigo fuente:
 
-```
- else if (ev.xkey.keycode == r_code && (ev.xkey.state & Mod1Mask)) {
-                    // Usa la ruta absoluta donde está compilado tu lanzador
-                    ejecutar_comando("/home/usuario/carpeta-directorio/binario-cargador");
-                }
-```
-esta entre las lineas 440-450
-
-### atajos de sonido
-
-si usas otros drivers como pipewire tienes que cambiar el comando en los atajos esto en estas lineas de codigo
-
-```
+```cpp
 if (keysym == XK_Up && (ev.xkey.state & Mod1Mask)) {
-                    ejecutar_comando("pactl", "set-sink-volume", "@DEFAULT_SINK@", "+5%");
-                }
-                else if (keysym == XK_Down && (ev.xkey.state & Mod1Mask)) {
-                    ejecutar_comando("pactl", "set-sink-volume", "@DEFAULT_SINK@", "-5%");
-                }
-                else if (keysym == XK_m && (ev.xkey.state & Mod1Mask)) {
-                    ejecutar_comando("pactl", "set-sink-mute", "@DEFAULT_SINK@", "toggle");
-                }
+    ejecutar_comando("pactl", "set-sink-volume", "@DEFAULT_SINK@", "+5%");
+}
+else if (keysym == XK_Down && (ev.xkey.state & Mod1Mask)) {
+    ejecutar_comando("pactl", "set-sink-volume", "@DEFAULT_SINK@", "-5%");
+}
+else if (keysym == XK_m && (ev.xkey.state & Mod1Mask)) {
+    ejecutar_comando("pactl", "set-sink-mute", "@DEFAULT_SINK@", "toggle");
+}
 ```
-
-esta entre la 400-410

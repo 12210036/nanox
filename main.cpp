@@ -278,7 +278,7 @@ int main() {
     registrar_tecla(dpy, p_code, Mod1Mask, root);
 
     KeySym teclas_ws[] = {XK_1, XK_2, XK_3, XK_4, XK_5, XK_6, XK_7, XK_8, XK_9};
-    for (int i = 0; i < 4; ++i) {
+    for (int i = 0; i < 8; ++i) {
         KeyCode code = XKeysymToKeycode(dpy, teclas_ws[i]);
         registrar_tecla(dpy, code, Mod1Mask, root);
         registrar_tecla(dpy, code, Mod1Mask | ShiftMask, root);
