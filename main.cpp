@@ -9,6 +9,8 @@
 #include <signal.h>
 #include <sys/wait.h>
 
+//POR LA RACHA
+
 // Manejador de errores robusto para evitar que X11 crashee el WM si una ventana muere
 int manejador_errores_x11(Display* dpy, XErrorEvent* ev) {
     // BadWindow (3) y BadDrawable (9) son muy comunes al cerrar ventanas rápidamente
